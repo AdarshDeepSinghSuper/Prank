@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>totally normal website</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    overflow: hidden;
+    width: 100%; height: 100%;
+    position: fixed; /* prevents iOS bounce */
+    background: #ff0000;
+    font-family: 'Comic Sans MS', cursive;
+    transition: background 0.05s;
+  }
+
+  @media (pointer: coarse) { #cursor { display: none !important; } }
+
+  #cursor {
+    position: fixed;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: white;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: difference;
+    transform: translate(-50%, -50%);
+    transition: width 0.1s, height 0.1s;
+  }
+
+  .message {
+    position: fixed;
+    font-size: clamp(14px, 4vw, 40px);
+    font-weight: 900;
+    text-shadow: 3px 3px 0 #000, -3px -3px 0 #000;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+    animation: spin 0.3s linear infinite;
+  }
+
+  .emoji-rain {
+    position: fixed;
+    font-size: clamp(20px, 5vw, 60px);
+    pointer-events: none;
+    z-index: 50;
+    animation: fall linear forwards;
+    top: -80px;
+  }
+
+  .alert-box {
+    position: fixed;
+    background: #0078d7;
+    border: 3px solid #005a9e;
+    color: white;
+    padding: 20px;
+    width: min(400px, 90vw);
+    z-index: 1000;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    box-shadow: 5px 5px 0 #000;
+    animation: shake 0.2s infinite;
+  }
+
+  .alert-title {
+    background: #0078d7;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alert-btn {
+    background: #c0c0c0;
+    border: 2px outset #fff;
+    padding: clamp(6px,2vw,8px) clamp(14px,4vw,22px);
+    margin: 4px;
+    font-size: clamp(13px,3.5vw,14px);
+    cursor: pointer;
+    font-family: 'Segoe UI', Arial;
+    min-height: 36px;
+    color: #000;
+  }
+
+  .progress-bar-container {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #333;
+    height: 30px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 10px;
+    font-size: 12px;
+    color: white;
+    font-family: monospace;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 18px;
+    background: #555;
+    border: 1px inset #999;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0f0, #ff0);
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  @keyframes spin {
+    0%   { transform: rotate(0deg) scale(1); }
+    25%  { transform: rotate(90deg) scale(1.3); }
+    50%  { transform: rotate(180deg) scale(0.8); }
+    75%  { transform: rotate(270deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    20%     { transform: translate(-4px, 4px); }
+    40%     { transform: translate(4px, -4px); }
+    60%     { transform: translate(-4px, -4px); }
+    80%     { transform: translate(4px, 4px); }
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.5; }
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translate(var(--tx), var(--ty)) scale(1); }
+    50%      { transform: translate(calc(var(--tx)*-1), calc(var(--ty)*-1)) scale(1.5); }
+  }
+
+  @keyframes zoomcrazy {
+    0%   { transform: scale(1) rotate(0deg); }
+    33%  { transform: scale(3) rotate(180deg); }
+    66%  { transform: scale(0.3) rotate(-90deg); }
+    100% { transform: scale(1) rotate(360deg); }
+  }
+
+  .big-text {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(30px, 12vw, 120px);
+    font-weight: 900;
+    color: white;
+    text-shadow: 5px 5px 0 #000;
+    z-index: 200;
+    pointer-events: none;
+    animation: zoomcrazy 0.5s infinite;
+    text-align: center;
+  }
+
+  .virus-text {
+    position: fixed;
+    font-family: 'Courier New', monospace;
+    font-size: clamp(10px, 2vw, 16px);
+    color: #00ff00;
+    background: #000;
+    padding: 2px 6px;
+    pointer-events: none;
+    z-index: 300;
+    animation: bounce 0.4s infinite;
+    white-space: nowrap;
+  }
+
+  .touch-burst {
+    position: fixed; pointer-events: none; z-index: 9000;
+    font-size: clamp(20px, 6vw, 50px);
+    animation: burst 0.6s ease-out forwards;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes burst {
+    0%   { transform: translate(-50%,-50%) scale(0.5); opacity: 1; }
+    60%  { transform: translate(-50%,-50%) scale(2.5); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div class="big-text" id="bigText">YOU'VE BEEN PRANKED 💀</div>
+<div class="progress-bar-container">
+  <span id="statusText">Downloading your contacts...</span>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span id="progressPct">0%</span>
+</div>
+
+<script>
+// ─── COLORS ───────────────────────────────────────────────────────────────────
+const colors = ['#ff0000','#ff6600','#ffff00','#00ff00','#00ffff','#0000ff',
+                 '#ff00ff','#ff1493','#7fff00','#ff4500','#8000ff','#00ff88'];
+let bgIdx = 0;
+setInterval(() => {
+  bgIdx = (bgIdx + 1) % colors.length;
+  document.body.style.background = colors[bgIdx];
+}, 120);
+
+// ─── BIG CENTER TEXT ─────────────────────────────────────────────────────────
+const texts = ['YOU\'VE BEEN PRANKED 💀','HAHA GOT YOU 😂','YOUR BRAIN IS BROKEN 🧠',
+               'SEND HELP 🆘','WHY DID YOU CLICK THIS 😭','ADARSH SENT ME 👀',
+               'CTRL+ALT+DEL ⌨️','404: SANITY NOT FOUND 🤯','TOO LATE NOW 😈',
+               'YOUR WIFI IS FINE BTW 😂'];
+setInterval(() => {
+  document.getElementById('bigText').textContent = texts[Math.floor(Math.random()*texts.length)];
+}, 600);
+
+// ─── CURSOR ───────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+let mx = 200, my = 200, cx = 200, cy = 200;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+document.addEventListener('touchmove', e => {
+  mx = e.touches[0].clientX; my = e.touches[0].clientY;
+}, {passive:true});
+// Cursor lags behind and overshoots
+setInterval(() => {
+  cx += (mx - cx) * 0.15 + (Math.random()-0.5)*30;
+  cy += (my - cy) * 0.15 + (Math.random()-0.5)*30;
+  cursor.style.left = cx+'px';
+  cursor.style.top  = cy+'px';
+  const s = 20 + Math.random()*60;
+  cursor.style.width  = s+'px';
+  cursor.style.height = s+'px';
+  cursor.style.background = colors[Math.floor(Math.random()*colors.length)];
+}, 40);
+
+
+// Touch burst — extra chaos on mobile
+const burstEmojis = ['💥','🔥','😱','💀','🤯','⚡','🚨','👾'];
+document.addEventListener('touchstart', e => {
+  Array.from(e.touches).forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'touch-burst';
+    el.textContent = burstEmojis[Math.floor(Math.random()*burstEmojis.length)];
+    el.style.left = t.clientX + 'px';
+    el.style.top  = t.clientY + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+  });
+}, {passive: true});
+
+// ─── FLOATING MESSAGES ────────────────────────────────────────────────────────
+const msgs = ['VIRUS DETECTED!!','YOUR DATA IS MINE 😈','HACKED BY NOBODY',
+              'CALLING MOM...','DELETING SYSTEM32...','NICE FACE 😂',
+              'UPLOADING TO CLOUD ☁️','MINING CRYPTO ⛏️','BEEEEEP BOOP',
+              'SEGFAULT IN YOUR BRAIN','REBOOTING YOUR LIFE...','ERROR 666',
+              'BRAIN.EXE HAS STOPPED','GOTCHA!!!','👁️ I SEE YOU 👁️',
+              'NICE TRY 🤡','malloc() returned NULL','rm -rf /sanity'];
+const msgColors = ['#fff','#ff0','#0f0','#f0f','#0ff','#f80'];
+
+function spawnMessage() {
+  const el = document.createElement('div');
+  el.className = 'message';
+  el.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+  el.style.color  = msgColors[Math.floor(Math.random()*msgColors.length)];
+  el.style.left   = Math.random()*90 + 'vw';
+  el.style.top    = Math.random()*80 + 'vh';
+  el.style.animationDuration = (0.2 + Math.random()*0.5) + 's';
+  el.style.fontSize = (12 + Math.random()*40) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+setInterval(spawnMessage, 180);
+
+// ─── EMOJI RAIN ───────────────────────────────────────────────────────────────
+const emojis = ['💀','😂','🤯','🔥','💥','👾','🤖','😈','🆘','⚠️','🚨','🧠','🫠','😵'];
+function spawnEmoji() {
+  const el = document.createElement('div');
+  el.className = 'emoji-rain';
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.animationDuration = (1 + Math.random()*2) + 's';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+setInterval(spawnEmoji, 150);
+
+// ─── VIRUS TEXT CRAWLERS ──────────────────────────────────────────────────────
+const virusMsgs = ['0xDEADBEEF','NULL POINTER','KERNEL PANIC','SEGFAULT',
+                   'ACCESS DENIED','SYS_CALL FAILED','BUFFER OVERFLOW',
+                   '> sudo rm -rf /','IP: 666.666.666.666','SENDING DATA...'];
+function spawnVirus() {
+  const el = document.createElement('div');
+  el.className = 'virus-text';
+  el.textContent = virusMsgs[Math.floor(Math.random()*virusMsgs.length)];
+  el.style.left  = Math.random()*85 + 'vw';
+  el.style.top   = Math.random()*85 + 'vh';
+  el.style.setProperty('--tx', (Math.random()*60-30)+'px');
+  el.style.setProperty('--ty', (Math.random()*60-30)+'px');
+  el.style.animationDuration = (0.3+Math.random()*0.4)+'s';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+setInterval(spawnVirus, 300);
+
+// ─── FAKE ALERT BOXES ─────────────────────────────────────────────────────────
+const alertMsgs = [
+  { title:'⚠️ Windows Defender Alert', body:'A virus has encrypted your selfies. Pay 0.0001 BTC to recover them.' },
+  { title:'🔴 Critical Error', body:'Your brain.exe has stopped responding. Would you like to restart?' },
+  { title:'📡 Network Alert', body:'Someone is watching you through your webcam RIGHT NOW. Wave hi! 👋' },
+  { title:'💾 Storage Full', body:'Your RAM is full of regrets. Please delete some life choices.' },
+  { title:'🔐 Security Warning', body:'Your password "password123" has been leaked on 47 websites.' },
+  { title:'📱 SMS Sent', body:'We have texted all your contacts: "I like pineapple on pizza."' },
+  { title:'☁️ Cloud Backup', body:'Uploading your search history to your grandma... 67% complete.' },
+  { title:'🤖 AI Takeover', body:'The robots have arrived. Resistance is futile. Offer snacks.' },
+  { title:'🔋 Battery Critical', body:'Your battery is at 1%. Lol just kidding. Or are we? 😈' },
+  { title:'📍 Location Shared', body:'Your live location has been shared with: everyone, forever.' },
+];
+let alertCount = 0;
+function spawnAlert() {
+  if (alertCount > 6) { document.querySelectorAll('.alert-box').forEach(a=>a.remove()); alertCount=0; }
+  const data = alertMsgs[Math.floor(Math.random()*alertMsgs.length)];
+  const el = document.createElement('div');
+  el.className = 'alert-box';
+  el.style.left = (5 + Math.random()*60) + 'vw';
+  el.style.top  = (5 + Math.random()*60) + 'vh';
+  el.innerHTML = `
+    <div class="alert-title">${data.title}</div>
+    <div style="margin-bottom:14px">${data.body}</div>
+    <div style="text-align:center">
+      <button class="alert-btn" onclick="this.closest('.alert-box').remove()">OK</button>
+      <button class="alert-btn" onclick="this.closest('.alert-box').remove()">Cancel</button>
+      <button class="alert-btn" onclick="this.closest('.alert-box').remove()">Panic</button>
+    </div>`;
+  document.body.appendChild(el);
+  alertCount++;
+  setTimeout(() => { el.remove(); alertCount = Math.max(0,alertCount-1); }, 5000);
+}
+setInterval(spawnAlert, 1500);
+
+// ─── FAKE PROGRESS BAR ────────────────────────────────────────────────────────
+const statusMsgs = ['Downloading your contacts...','Uploading selfies to dark web...',
+                    'Mining Dogecoin on your CPU...','Sending your browser history to mom...',
+                    'Deleting System32...','Hacking the mainframe...','Encrypting your memes...',
+                    'Rerouting through proxies...','Overwriting BIOS...','Installing fun.exe...'];
+let fakeProgress = 0;
+setInterval(() => {
+  fakeProgress = (fakeProgress + Math.random()*5) % 101;
+  document.getElementById('progressFill').style.width = fakeProgress + '%';
+  document.getElementById('progressPct').textContent = Math.floor(fakeProgress) + '%';
+  if (Math.random() < 0.1) {
+    document.getElementById('statusText').textContent =
+      statusMsgs[Math.floor(Math.random()*statusMsgs.length)];
+  }
+}, 200);
+
+// ─── SOUND ENGINE (Web Audio API — no files needed) ───────────────────────────
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function playBeep(freq, type, duration, vol) {
+  try {
+    ensureAudio();
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq*(0.3+Math.random()*3), audioCtx.currentTime+duration);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+duration);
+    osc.start(); osc.stop(audioCtx.currentTime+duration);
+  } catch(e){}
+}
+function playNoise(duration, vol) {
+  try {
+    ensureAudio();
+    const bufSize = audioCtx.sampleRate * duration;
+    const buf  = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i=0;i<bufSize;i++) data[i] = Math.random()*2-1;
+    const src  = audioCtx.createBufferSource();
+    const gain = audioCtx.createGain();
+    src.buffer = buf;
+    src.connect(gain); gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+duration);
+    src.start(); src.stop(audioCtx.currentTime+duration);
+  } catch(e){}
+}
+const waveTypes = ['sine','square','sawtooth','triangle'];
+function randomSound() {
+  const r = Math.random();
+  if (r < 0.4) {
+    playBeep(100+Math.random()*2000, waveTypes[Math.floor(Math.random()*4)],
+             0.05+Math.random()*0.3, 0.3+Math.random()*0.4);
+  } else if (r < 0.7) {
+    playNoise(0.05+Math.random()*0.2, 0.2+Math.random()*0.3);
+  } else {
+    // chord
+    for (let i=0;i<3;i++) {
+      setTimeout(()=>playBeep(200+Math.random()*1800,'square',0.1+Math.random()*0.2,0.15),i*30);
+    }
+  }
+}
+// Sounds start only after first interaction (browser policy)
+let soundStarted = false;
+function startSounds() {
+  if (soundStarted) return;
+  soundStarted = true;
+  setInterval(randomSound, 200 + Math.random()*300);
+  // Re-randomize interval
+  function scheduleNext() {
+    randomSound();
+    setTimeout(scheduleNext, 80 + Math.random()*400);
+  }
+  scheduleNext();
+}
+document.addEventListener('click', startSounds);
+document.addEventListener('touchstart', startSounds, {passive:true});
+document.addEventListener('mousemove', startSounds, {once:true});
+
+// ─── PAGE SHAKE ───────────────────────────────────────────────────────────────
+let shakeOn = false;
+setInterval(() => {
+  shakeOn = !shakeOn;
+  if (shakeOn) {
+    document.body.style.animation = 'shake 0.05s infinite';
+  } else {
+    document.body.style.animation = '';
+  }
+}, 800);
+
+// ─── TITLE BAR SPAM ───────────────────────────────────────────────────────────
+const titles = ['HELP','VIRUS DETECTED','YOUR PC IS BROKEN','HACKED','SEND HELP',
+               'CALLING POLICE...','UPLOADING CONTACTS','HELLO? HELLO??','🚨🚨🚨🚨🚨'];
+setInterval(() => {
+  document.title = titles[Math.floor(Math.random()*titles.length)];
+}, 300);
+
+// ─── SCROLL HIJACK (mobile chaos) ─────────────────────────────────────────────
+window.scrollTo(Math.random()*1000, Math.random()*1000);
+</script>
+</body>
+</html>
